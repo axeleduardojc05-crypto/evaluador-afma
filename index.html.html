@@ -1,0 +1,1302 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sistema AFMA | Evaluador Corporativo de Viabilidad</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600;700&family=Source+Serif+4:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --verde-oscuro: #2f3a1b;
+    --verde-medio: #4b5320;
+    --verde-claro: #e8ecd9;
+    --fondo: #eef1e6;
+    --texto: #222222;
+    --borde: #cfd6bd;
+    --verde-semaforo: #1e7d46;
+    --amarillo-semaforo: #b38f0c;
+    --naranja-semaforo: #b25e14;
+    --rojo-semaforo: #8e2a20;
+  }
+  * { box-sizing: border-box; }
+  html, body { width: 100%; min-height: 100%; }
+  body {
+    font-family: 'Source Sans 3', 'Calibri', 'Segoe UI', Arial, sans-serif;
+    margin: 0;
+    padding: 0;
+    color: var(--texto);
+    line-height: 1.55;
+    background:
+      radial-gradient(1200px 500px at 85% -10%, rgba(120,134,70,0.22), transparent 60%),
+      radial-gradient(900px 600px at -10% 40%, rgba(75,83,32,0.12), transparent 60%),
+      linear-gradient(180deg, #edf0e3 0%, #f6f7ef 45%, #e7ecd9 100%);
+    background-attachment: fixed;
+  }
+  .hoja {
+    background: transparent;
+    width: 100%;
+    min-height: 100vh;
+    padding: 28px clamp(20px, 4vw, 64px) 48px;
+    border-radius: 0;
+    box-shadow: none;
+  }
+  h1, h2, h3 { font-family: 'Source Serif 4', 'Georgia', 'Cambria', 'Times New Roman', serif; }
+  .logo-afma { height: 92px; width: auto; display: block; margin: 0 auto 10px; }
+  .punto { display: inline-block; width: 11px; height: 11px; border-radius: 50%; margin-right: 7px; vertical-align: baseline; }
+  header {
+    text-align: center;
+    margin: -28px calc(-1 * clamp(20px, 4vw, 64px)) 48px;
+    padding: 30px 20px 26px;
+    background: linear-gradient(180deg, rgba(75,83,32,0.16), rgba(75,83,32,0.04));
+    border-bottom: 1px solid rgba(75,83,32,0.35);
+  }
+  header .badge {
+    display: inline-block;
+    background: var(--verde-claro);
+    color: var(--verde-oscuro);
+    font-weight: 700;
+    font-size: 12px;
+    padding: 4px 12px;
+    border-radius: 20px;
+    letter-spacing: 0.5px;
+    margin-bottom: 8px;
+  }
+  h1 {
+    color: var(--verde-oscuro);
+    margin: 4px 0 6px;
+    font-size: 1.75em;
+    letter-spacing: 0.2px;
+  }
+  h2 {
+    color: var(--verde-medio);
+    margin: 0;
+    font-size: 1.05em;
+    font-weight: 500;
+  }
+  h3 {
+    color: var(--verde-oscuro);
+    margin-top: 0;
+    margin-bottom: 16px;
+    font-size: 1.3em;
+    letter-spacing: 0.2px;
+  }
+  h3::after {
+    content: '';
+    display: block;
+    width: 52px;
+    height: 3px;
+    margin-top: 8px;
+    background: var(--verde-medio);
+    border-radius: 2px;
+  }
+  .caja, .caja-suave {
+    border: none;
+    background: transparent;
+    padding: 0;
+    border-radius: 0;
+    margin-bottom: 64px;
+  }
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+  .grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+  }
+  @media (max-width: 820px) {
+    .grid-2, .grid-3 { grid-template-columns: 1fr; }
+  }
+  label {
+    display: block;
+    font-weight: 600;
+    font-size: 0.9em;
+    margin-bottom: 5px;
+    color: var(--verde-oscuro);
+  }
+  input[type="text"], input[type="number"], select {
+    width: 100%;
+    padding: 9px 11px;
+    border: 1px solid #b7c7bf;
+    border-radius: 6px;
+    font-size: 14px;
+    background: #fff;
+    font-family: inherit;
+  }
+  .tab-btn {
+    padding: 9px 16px;
+    border-radius: 6px;
+    border: 1.5px solid var(--verde-oscuro);
+    background: rgba(255,255,255,0.7);
+    color: var(--verde-oscuro);
+    font-weight: 700;
+    cursor: pointer;
+    font-size: 14px;
+    transition: all 0.2s;
+  }
+  .tab-btn.activo {
+    background: var(--verde-oscuro);
+    color: #fff;
+  }
+  .panel-form {
+    background: rgba(255,255,255,0.55);
+    padding: 20px;
+    border-radius: 10px;
+    border: 1px solid var(--borde);
+  }
+  .api-clima-box {
+    background: rgba(232, 236, 217, 0.55);
+    border: 1px solid var(--borde);
+    border-radius: 8px;
+    padding: 14px;
+    margin-bottom: 16px;
+  }
+  .clima-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: #fff;
+    border: 1px solid var(--borde);
+    padding: 8px 12px;
+    border-radius: 6px;
+    font-size: 0.92em;
+    font-weight: 600;
+    color: var(--verde-oscuro);
+    width: 100%;
+    min-height: 39px;
+  }
+  .dropzone {
+    border: 2px dashed var(--verde-medio);
+    background: rgba(255,255,255,0.65);
+    border-radius: 10px;
+    padding: 22px;
+    text-align: center;
+    cursor: pointer;
+    transition: background 0.2s, border-color 0.2s;
+    display: block;
+  }
+  .dropzone:hover, .dropzone.dragover {
+    background: rgba(255,255,255,0.95);
+    border-color: var(--verde-oscuro);
+  }
+  .dropzone input[type="file"] {
+    display: none;
+  }
+  .barra-acciones {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin: 0 0 40px;
+    padding: 12px;
+    background: rgba(75,83,32,0.10);
+    border-radius: 8px;
+  }
+  .btn {
+    padding: 10px 18px;
+    border: none;
+    border-radius: 6px;
+    font-weight: 700;
+    cursor: pointer;
+    text-decoration: none;
+    color: #fff;
+    font-size: 14px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .btn:hover { opacity: 0.92; }
+  .btn-primary { background: var(--verde-oscuro); }
+  .btn-sec { background: #6b7a34; }
+  .btn-wa { background: #25D366; }
+  .btn-mail { background: #0077b6; }
+  .btn-outline {
+    background: #fff;
+    color: var(--verde-oscuro);
+    border: 1.5px solid var(--verde-oscuro);
+  }
+  .alerta {
+    padding: 12px 15px;
+    border-radius: 8px;
+    font-size: 0.92em;
+    margin-top: 12px;
+  }
+  .alerta-info { background: #e8f4f8; border-left: 5px solid #0077b6; color: #0b3c5d; }
+  .alerta-err { background: #fdecea; border-left: 5px solid #c0392b; color: #78281f; }
+  .kpis {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+  @media (max-width: 780px) {
+    .kpis { grid-template-columns: repeat(2, 1fr); }
+  }
+  .kpi-card {
+    background: rgba(255,255,255,0.65);
+    border: none;
+    border-top: 3px solid var(--verde-medio);
+    border-radius: 6px;
+    padding: 16px 12px;
+    text-align: center;
+  }
+  .kpi-card .val {
+    font-size: 1.32em;
+    font-weight: 800;
+    color: var(--verde-oscuro);
+  }
+  .kpi-card .lbl {
+    font-size: 0.8em;
+    color: #555;
+  }
+  .tarjeta-perfil {
+    background: rgba(255,255,255,0.65);
+    padding: 14px 18px;
+    margin-bottom: 14px;
+    border-radius: 6px;
+    border: none;
+  }
+  .pill {
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: 12px;
+    font-size: 0.8em;
+    font-weight: 700;
+    margin-left: 6px;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.86em;
+    margin-top: 10px;
+  }
+  th, td {
+    padding: 9px 10px;
+    border-bottom: 1px solid rgba(75,83,32,0.18);
+    text-align: left;
+  }
+  th {
+    background: var(--verde-oscuro);
+    color: #fff;
+    font-weight: 600;
+  }
+  tr:nth-child(even) { background: rgba(255,255,255,0.45); }
+  tbody tr { background: rgba(255,255,255,0.25); }
+  .qr-box {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    background: rgba(255,255,255,0.55);
+    padding: 16px;
+    border-radius: 8px;
+    border: none;
+    margin-top: 16px;
+  }
+  .vista-selector {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 18px;
+    flex-wrap: wrap;
+  }
+  .oculto { display: none; }
+  @media print {
+    .no-print { display: none !important; }
+    body { background: #fff !important; margin: 0; }
+    .hoja { box-shadow: none; padding: 12px; }
+  }
+</style>
+</head>
+<body>
+<div class="hoja">
+
+  <header>
+    <img class="logo-afma" src="data:image/png;base64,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0kX/e8klHvh90MFB4N579/rBwS1hM9bL1fC7wPRuR04xP+3C3E5nTJsN2i96V/dR3U1xO33+j/71sbl1w509R48m+9+5uY253K9Q5H8gjsV5L95L7F0tU05A7VVR6w3jA0x4V8a6F601/72wL/N1v+J1e37wF964oVwuJ5X/rVvdR377I2Ove70Z6O6e8uVy2X3gAzA33TSrX/zizlW3tY9yZ+ewtG3ZMr96y+9l/9q1d72/VEr63r5W2lWtbD+6c+cbX1y1fM0P2a9/qF67555DrU9+ct+a170uY3/nd0p0zTVVmp9PkcuB2toS2rT2eS8oFMDFovJbb2y1775rX09j27b/vXv1k89fX82t2X/TTei57749J6+9dt0L3/3uE977f03En2Hmb8TxrPfqvZfa5q3d3F95dUfv1h2P9w+09x977B9o+eD+N+/Z0x2Wy687evR4+65dfW5y8pA5fvyM9u/eR1f2j/Tdf8+T188f6v7y88+v/0R39yT8+PgZ77211t7r406eO3m2+p579rW++f5/o+tvsZ61y629/a3bXnz013598cCBUf7c333z950/+s3uUvmV4vS9fX1X09Gj4K985T7at++6H+6s6f/91+QktK8v2ffLlgk++MEF/973Xtd65f5v5m/+29fG3d3P/00c64Z77jmU/B2x+p9t6I4dO9Z6+9s3wL32tX4s3d3+o9+48/gV/2X9u7/+dY8f3d26386z7/2d4+d+44lH9h/87c9985G7/n7tJz6xd+qBB85s3n31z+0sP7K1+7WvlUOH4K9/3a9t/93jX7+1ffhXbjty9uR7F3u/940d+rF7r9g+5l/5Srhc7rT5/v1/y8/0bvr+sO/j2f5+42tfu5c++MG3yD91Dv3P/T1P5bX9v37tP17+nV6Tk5M0MTFBV165lT7zmbvphhs2f+d+i0U4/N3ff/W2j3zk28+8+13P7fjkP/zw03v33nNwx979T975sY99vPuxH311e/mX/+jZ4t3f/qX7f+8b9/3533/1k90/+9kTf/u5z60d7P/gJ+nJJ8/9/G23Lbt/e7j/l6+5+5P0wANw77nzK72vfvUXf7h06f8D4x+B5hH9j44hP0V/4J9c49d/e+Z/u3/z+q5s6781f9u91z749m7+1l2v2bD9l//l2f/9/u329s7+H3T/+z//8wE2+q/N6/y/L59/qT148H8l393X94+3/7f/3t7//7r//a73/2D/027d++m+++//3/7fP5x7d+/n77yla/QK1/5ykf+hT97v//8N8p/5Z/90425f8kD/+9+9+GHH6Ybb7zx3+1v/6W5h/8J5v7p+P/19+X/7/f94f2M73g+P+r79q99Lv+7332qx/5/t77n/u8Pf/jD9Oijj8LhcNj84z/+I30X1q/+6q+aiYkJKhaLdN9998G98IUvfNE/xQOfN5y+h4v/p1gXL148L7/44ov/27/3j/1nfxT//h/7ff5f5+/yP4jV//T1/+u753723u+//4f5f/v6Z372/8P5s/w6+9293/2v9//8f//f/s5/7/H/4H9b9j++y3+e+2/+678j958d91/7/vzfz/3Z7/6zf7/s936f/953/3f47t/v95/+3s+a2d/7H77zX/5l3v1vf+/P6v+D+f/+/f889v/+e/8y63/5d3449v8+/w/X/5778z+4P//H//n34P9+7n/5e/8y8989/1+6/p++8+//i7//x6e/s/P/F+39f/9d9qP9/38f/n28f3b7v/u7/+x36ffx7202/92f/Q8L/v//3H+8f//b3/nP5/67588/+73/8d//599/zP+47H999l/+J/P//Xv/2//3s9/5z3P/2XP9X5373/7Ov3v8P/i3/9Pv/dPrf/kff+dH/3+f/7/4Xf7L+f/2535c9v8+//+s/+/v6v7f5/9D+v/z/3P/3/7dP+f+//89139p/7/9+/8t9+f/m/t+4403+qVLl/7F9X8H5v+X1v8FmAA0w3jQ7lUAAAAASUVORK5CYII=" alt="Logotipo Sistema AFMA">
+    <span class="badge">SISTEMA AFMA · AUDITORÍA ENERGÉTICA, HÍDRICA Y FINANCIERA</span>
+    <h1>Semaforización AFMA — Evaluador Integral de Viabilidad</h1>
+    <h2>Auditoría de Infraestructura de IA en México (Estándar Uptime Institute, CFE GDMTH, EDO Térmica y Análisis VAN/TIR/ROI)</h2>
+  </header>
+
+  <!-- PASO 1: ENTRADA DE DATOS POR CSV + API GEOGRÁFICA DE TEMPERATURA -->
+  <div class="caja no-print">
+    <h3>1. Configuración de Auditoría Técnica, Hídrica y Financiera</h3>
+
+
+    <div id="panelCsv" class="panel-form">
+      <div class="grid-2" style="margin-bottom:14px;">
+        <div>
+          <label for="csvEmpresa">Nombre de la Empresa / Proyecto (si no viene en CSV)</label>
+          <input type="text" id="csvEmpresa" value="Empresa Auditada CSV" placeholder="Ej. DataCenter Bajío IA">
+        </div>
+        <div>
+          <label for="inEnfriamientoDefault">Sistema de Enfriamiento Base (si no viene en CSV)</label>
+          <select id="inEnfriamientoDefault">
+            <option value="liquido">Enfriamiento Líquido Cerrado (WUE 0.03 L/kWh | PUE 1.18)</option>
+            <option value="aire_cerrado" selected>Aire Cerrado / Híbrido (WUE 0.10 L/kWh | PUE 1.35)</option>
+            <option value="evaporativo">Torre Evaporativa Abierta (WUE 1.80 L/kWh | PUE 1.60)</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- SELECTOR DE ZONAS GEOGRÁFICAS CON API DE TEMPERATURA (OPEN-METEO) -->
+      <div class="api-clima-box">
+        <div style="font-weight:700; font-size:0.92em; color:var(--verde-oscuro); margin-bottom:10px;">
+          Temperatura Ambiente por Zona Geográfica
+        </div>
+        <div class="grid-3">
+          <div>
+            <label for="selPais">País</label>
+            <select id="selPais">
+              <option value="MX" selected>México</option>
+              <option value="US">Estados Unidos</option>
+              <option value="CL">Chile</option>
+              <option value="CO">Colombia</option>
+              <option value="ES">España</option>
+              <option value="BR">Brasil</option>
+            </select>
+          </div>
+          <div>
+            <label for="selLocalidad">Localidad / Nodo de Infraestructura</label>
+            <select id="selLocalidad">
+              <option value="0">Querétaro, Querétaro (Corredor Bajío)</option>
+              <option value="1">Monterrey / Apodaca, Nuevo León</option>
+              <option value="2">Ciudad de México (Valle de México)</option>
+              <option value="3">Guadalajara / El Salto, Jalisco</option>
+              <option value="4">Hermosillo, Sonora (Zona Árida Norte)</option>
+              <option value="5">Mérida, Yucatán (Sureste Tropical)</option>
+              <option value="6">Tijuana, Baja California</option>
+            </select>
+          </div>
+          <div>
+            <label>Temperatura Ambiente</label>
+            <div class="clima-badge" id="estadoClimaApi">
+              <span class="punto" style="background:#1e7d46; margin-right:2px;"></span>
+              <strong>23.5 °C</strong>
+              <span style="font-size:0.82em; color:#555; font-weight:400;">(Querétaro, México)</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <label for="csvInput" class="dropzone" id="dropzone">
+        <input type="file" id="csvInput" accept=".csv">
+        <strong>Haz clic aquí o arrastra tu archivo .CSV</strong><br>
+        <span style="font-size:0.85em; color:#444;">Soporta Ficha Técnica (<code>potencia_kw_rack</code>), Telemetría (<code>power_consumption_kw</code>) o Benchmark MLP (<code>Model_Size_KB</code>, <code>Infer_Sample_ms</code>)</span><br>
+        <span id="fileInfo" style="font-size:0.88em; color:#2d6a4f; font-weight:600; display:inline-block; margin-top:6px;">Ningún archivo seleccionado todavía</span>
+      </label>
+
+
+    </div>
+
+    <div id="mensajeCarga"></div>
+
+    <div style="text-align:center; margin-top:20px;">
+      <button type="button" class="btn btn-primary" id="btnEjecutarAfma" style="font-size:15px; padding:12px 28px;">
+        Ejecutar Semaforización AFMA
+      </button>
+    </div>
+  </div>
+
+  <!-- SECCIÓN DE RESULTADOS -->
+  <div id="seccionResultados" class="oculto">
+
+    <div class="barra-acciones no-print">
+      <button type="button" class="btn btn-primary" onclick="window.print()">Imprimir / Guardar Dictamen PDF</button>
+      <a class="btn btn-wa" id="btnWa" href="#" target="_blank">Compartir por WhatsApp</a>
+      <a class="btn btn-mail" id="btnMail" href="#">Enviar por Correo</a>
+    </div>
+
+    <!-- DICTAMEN OFICIAL -->
+    <div class="caja" id="cajaDictamenPrincipal">
+      <h3>1. Dictamen Oficial de Evaluación (<span id="lblProyecto"></span>)</h3>
+      <div id="bannerDictamen"></div>
+
+      <div class="kpis" id="kpisPrincipales"></div>
+      <div class="kpis" id="kpisFinancieros"></div>
+
+      <div id="detalleCriterios" style="font-size:0.93em; color:#333; background:rgba(255,255,255,0.55); padding:14px; border-radius:8px;"></div>
+    </div>
+
+    <!-- COMPARATIVA DE LOS 4 ESCENARIOS AFMA -->
+    <div class="caja">
+      <h3>2. Matriz de Escalamiento AFMA (4 Niveles Uptime Institute: 50–130 kW/rack)</h3>
+      <p style="font-size:0.92em; color:#444; margin-top:0;">
+        Contraste entre el proyecto evaluado y las 4 configuraciones estándar del Sistema AFMA bajo constantes de ingeniería en México
+        (Tarifa CFE GDMTH $2.85/kWh, Factor SEN 0.444 kg CO₂e/kWh, Agua Industrial $48.50/m³, Diésel Tier III 18 h/año y Evaluación Financiera a 5 años con WACC 12% e ISR 30%):
+      </p>
+
+      <div class="vista-selector no-print">
+        <button type="button" class="tab-btn activo" id="btnVistaComunitaria">Vista Comunitaria (Impacto Social y Servicios)</button>
+        <button type="button" class="tab-btn" id="btnVistaEmpresarial">Vista Ejecutiva B2B (CAPEX, VAN, TIR, ROI)</button>
+      </div>
+
+      <div id="tarjetasEscenarios"></div>
+    </div>
+
+    <!-- TABLA CRUDA DE INGENIERÍA Y FINANZAS -->
+    <div class="caja">
+      <h3>3. Tabla de Ingeniería y Evaluación Financiera Corporativa (Por Proyecto al Año)</h3>
+      <div style="overflow-x:auto;">
+        <table id="tablaTecnica">
+          <thead>
+            <tr>
+              <th>Escenario / Configuración</th>
+              <th>Pot. Total</th>
+              <th>T. Máx EDO</th>
+              <th>Energía Total</th>
+              <th>Agua In Situ</th>
+              <th>Diésel Tier III</th>
+              <th>Emisiones Netas</th>
+              <th>Gasto Servicios</th>
+              <th>VAN (5 años)</th>
+              <th>TIR / ROI</th>
+              <th>Dictamen</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- GUÍA DE AUDIENCIA PÚBLICA Y CUMPLIMIENTO -->
+    <div class="caja">
+      <h3>4. Guía de Audiencia Pública y Cumplimiento Regulatorio (CRE / CENACE)</h3>
+      <p style="font-size:0.93em; color:#333; margin-top:0;">
+        Condiciones técnicas, ambientales y comunitarias derivadas de los parámetros de evaluación AFMA:
+      </p>
+      <ol style="padding-left:20px; font-size:0.93em;" id="listaAudiencia"></ol>
+
+      <div class="qr-box">
+        <img id="imgQr" src="" alt="QR Dictamen AFMA" style="width:125px; height:125px; flex-shrink:0;">
+        <div>
+          <strong>Código QR del Dictamen AFMA</strong><br>
+          Escanea para compartir el resumen oficial del semáforo en celular o presentarlo en asamblea vecinal y consejo técnico.<br><br>
+          <span style="font-size:11px; color:#555;">Sello de Integridad Criptográfica (SHA-256): <code id="selloSha"></code></span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+</div>
+
+<script>
+(function() {
+  // ==============================================================================
+  // CONSTANTES DE INGENIERÍA EN MÉXICO (2026) — HOMOLOGADAS CON semaforizacion_afma.py
+  // ==============================================================================
+  const CONST = {
+    TARIFA_CFE_GDMTH_MXN: 2.85,
+    FACTOR_CO2_SEN_KG_KWH: 0.444,
+    KG_CO2_POR_ARBOL_ANO: 15.0,
+    RACK_MIN_KW: 50.0,
+    RACK_MAX_KW: 130.0,
+    WUE_LIQUIDO_CERRADO: 0.03,
+    WUE_AIRE_CERRADO: 0.10,
+    WUE_EVAPORATIVO: 1.80,
+    TARIFA_AGUA_IND_MXN_M3: 48.50,
+    HORAS_APAGON_CFE_ANO: 18.0,
+    LITROS_DIESEL_POR_KWH: 0.28,
+    PRECIO_DIESEL_MXN_L: 25.80,
+    CO2_KG_POR_LITRO_DIESEL: 2.68,
+    LITROS_POR_PIPA: 10000.0,
+    LITROS_DIARIOS_FAMILIA: 600.0,
+    CONSUMO_HOGAR_MES_KWH: 150.0,
+    ALPHA_TERM: 0.045,
+    NUM_RACKS_ESTANDAR: 10
+  };
+
+  // Catálogo geográfico (País -> Localidades con coordenadas y temperatura climática de respaldo)
+  const CATALOGO_ZONAS = {
+    MX: {
+      pais: 'México',
+      localidades: [
+        { nombre: 'Querétaro, Querétaro (Corredor Bajío)', lat: 20.5888, lon: -100.3899, fallbackTemp: 23.5 },
+        { nombre: 'Monterrey / Apodaca, Nuevo León', lat: 25.6866, lon: -100.3161, fallbackTemp: 28.5 },
+        { nombre: 'Ciudad de México (Valle de México)', lat: 19.4326, lon: -99.1332, fallbackTemp: 21.0 },
+        { nombre: 'Guadalajara / El Salto, Jalisco', lat: 20.6597, lon: -103.3496, fallbackTemp: 24.5 },
+        { nombre: 'Hermosillo, Sonora (Zona Árida Norte)', lat: 29.0729, lon: -110.9559, fallbackTemp: 33.0 },
+        { nombre: 'Mérida, Yucatán (Sureste Tropical)', lat: 20.9674, lon: -89.5926, fallbackTemp: 31.0 },
+        { nombre: 'Tijuana, Baja California', lat: 32.5149, lon: -117.0382, fallbackTemp: 20.5 }
+      ]
+    },
+    US: {
+      pais: 'Estados Unidos',
+      localidades: [
+        { nombre: 'Ashburn, Virginia (Data Center Alley)', lat: 39.0438, lon: -77.4874, fallbackTemp: 18.0 },
+        { nombre: 'Dallas, Texas', lat: 32.7767, lon: -96.7970, fallbackTemp: 25.5 },
+        { nombre: 'Phoenix, Arizona', lat: 33.4484, lon: -112.0740, fallbackTemp: 32.0 },
+        { nombre: 'Silicon Valley / San José, California', lat: 37.3382, lon: -121.8863, fallbackTemp: 19.5 }
+      ]
+    },
+    CL: {
+      pais: 'Chile',
+      localidades: [
+        { nombre: 'Santiago / Quilicura, Región Metropolitana', lat: -33.3667, lon: -70.7333, fallbackTemp: 20.0 },
+        { nombre: 'Valparaíso, Región de Valparaíso', lat: -33.0472, lon: -71.6127, fallbackTemp: 17.5 }
+      ]
+    },
+    CO: {
+      pais: 'Colombia',
+      localidades: [
+        { nombre: 'Bogotá D.C. / Zona Franca', lat: 4.7110, lon: -74.0721, fallbackTemp: 15.0 },
+        { nombre: 'Medellín, Antioquia', lat: 6.2442, lon: -75.5812, fallbackTemp: 22.5 }
+      ]
+    },
+    ES: {
+      pais: 'España',
+      localidades: [
+        { nombre: 'Madrid / Alcalá de Henares', lat: 40.4818, lon: -3.3643, fallbackTemp: 19.0 },
+        { nombre: 'Barcelona, Cataluña', lat: 41.3874, lon: 2.1686, fallbackTemp: 20.5 }
+      ]
+    },
+    BR: {
+      pais: 'Brasil',
+      localidades: [
+        { nombre: 'São Paulo / Barueri', lat: -23.5106, lon: -46.8761, fallbackTemp: 23.0 },
+        { nombre: 'Fortaleza, Ceará', lat: -3.7319, lon: -38.5267, fallbackTemp: 28.5 }
+      ]
+    }
+  };
+
+  let vistaTarjetas = 'comunitaria';
+  let datosCSV = [];
+  let columnasCSV = [];
+  let ultimoEstadoCalculado = null;
+  let temperaturaApiActual = 23.5;
+  let ubicacionSeleccionadaTexto = 'Querétaro, Querétaro (Corredor Bajío), México';
+  let fuenteTemperaturaTexto = 'API Open-Meteo';
+
+  function cambiarVistaTarjetas(vista) {
+    vistaTarjetas = vista;
+    document.getElementById('btnVistaComunitaria').classList.toggle('activo', vista === 'comunitaria');
+    document.getElementById('btnVistaEmpresarial').classList.toggle('activo', vista === 'empresarial');
+    if (ultimoEstadoCalculado) {
+      renderizarTarjetasEscenarios(ultimoEstadoCalculado.escenarios);
+    }
+  }
+
+  // ==============================================================================
+  // SELECTOR GEOGRÁFICO Y CONSULTA EN TIEMPO REAL A API OPEN-METEO
+  // ==============================================================================
+  function actualizarLocalidades() {
+    const codPais = document.getElementById('selPais').value;
+    const grupo = CATALOGO_ZONAS[codPais];
+    const selLoc = document.getElementById('selLocalidad');
+    selLoc.innerHTML = grupo.localidades.map((loc, idx) =>
+      `<option value="${idx}">${loc.nombre}</option>`
+    ).join('');
+    consultarTemperaturaAPI();
+  }
+
+  async function consultarTemperaturaAPI() {
+    const codPais = document.getElementById('selPais').value;
+    const idxLoc = parseInt(document.getElementById('selLocalidad').value, 10) || 0;
+    const grupo = CATALOGO_ZONAS[codPais];
+    const loc = grupo.localidades[idxLoc];
+    const badge = document.getElementById('estadoClimaApi');
+
+    ubicacionSeleccionadaTexto = `${loc.nombre}, ${grupo.pais}`;
+    // Mostramos de inmediato la referencia climática mientras consulta la API en segundo plano
+    temperaturaApiActual = loc.fallbackTemp;
+    fuenteTemperaturaTexto = 'Referencia climática regional';
+    badge.innerHTML = `<span class="punto" style="background:#b38f0c; margin-right:2px;"></span> <strong>${temperaturaApiActual.toFixed(1)} °C</strong> <span style="font-size:0.82em; color:#555; font-weight:400;">(${loc.nombre})</span>`;
+
+    try {
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 5000);
+      const url = `https://api.open-meteo.com/v1/forecast?latitude=${loc.lat}&longitude=${loc.lon}&current=temperature_2m`;
+      const resp = await fetch(url, { signal: controller.signal });
+      clearTimeout(timeoutId);
+      if (!resp.ok) throw new Error('Error HTTP en API meteorológica');
+      const data = await resp.json();
+      if (data && data.current && typeof data.current.temperature_2m === 'number') {
+        temperaturaApiActual = Number(data.current.temperature_2m.toFixed(1));
+        fuenteTemperaturaTexto = 'API Open-Meteo en tiempo real';
+        badge.innerHTML = `<span class="punto" style="background:#1e7d46; margin-right:2px;"></span> <strong>${temperaturaApiActual.toFixed(1)} °C</strong> <span style="font-size:0.82em; color:#555; font-weight:400;">(Open-Meteo · Tiempo real)</span>`;
+      }
+    } catch (err) {
+      // Mantiene el valor climático regional si no hay conexión o el sandbox bloquea red externa
+      temperaturaApiActual = loc.fallbackTemp;
+      fuenteTemperaturaTexto = 'Referencia climática regional';
+      badge.innerHTML = `<span class="punto" style="background:#b38f0c; margin-right:2px;"></span> <strong>${temperaturaApiActual.toFixed(1)} °C</strong> <span style="font-size:0.82em; color:#555; font-weight:400;">(Media climática regional)</span>`;
+    }
+  }
+
+  // ==============================================================================
+  // CARGA DE ARCHIVOS CSV (DRAG & DROP + INPUT FILE)
+  // ==============================================================================
+  const dropzone = document.getElementById('dropzone');
+  const csvInput = document.getElementById('csvInput');
+
+  dropzone.addEventListener('dragover', (e) => {
+    e.preventDefault();
+    dropzone.classList.add('dragover');
+  });
+  dropzone.addEventListener('dragleave', () => dropzone.classList.remove('dragover'));
+  dropzone.addEventListener('drop', (e) => {
+    e.preventDefault();
+    dropzone.classList.remove('dragover');
+    if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) {
+      procesarArchivo(e.dataTransfer.files[0]);
+    }
+  });
+  csvInput.addEventListener('change', (e) => {
+    if (e.target && e.target.files && e.target.files.length) {
+      procesarArchivo(e.target.files[0]);
+    }
+  });
+
+  function procesarArchivo(file) {
+    document.getElementById('fileInfo').textContent = `Archivo seleccionado: ${file.name} (${(file.size / 1024).toFixed(1)} KB)`;
+    const reader = new FileReader();
+    reader.onload = function(evt) {
+      parsearCSV(evt.target.result, file.name);
+    };
+    reader.onerror = function() {
+      mostrarMensaje('No se pudo leer el archivo seleccionado. Verifica permisos o formato UTF-8.', true);
+    };
+    reader.readAsText(file, 'UTF-8');
+  }
+
+  function parsearCSV(texto, nombreArchivo) {
+    const lineas = texto.trim().split(/\r?\n/).filter(l => l.trim().length > 0);
+    if (lineas.length < 2) {
+      mostrarMensaje('El archivo CSV está vacío o no tiene filas de datos.', true);
+      return;
+    }
+    const separador = lineas[0].includes(';') && !lineas[0].includes(',') ? ';' : ',';
+    columnasCSV = lineas[0].split(separador).map(c => c.trim().replace(/^"|"$/g, ''));
+    datosCSV = [];
+
+    for (let i = 1; i < lineas.length; i++) {
+      const vals = lineas[i].split(separador).map(v => v.trim().replace(/^"|"$/g, ''));
+      if (vals.length !== columnasCSV.length) continue;
+      const obj = {};
+      columnasCSV.forEach((col, idx) => {
+        const num = Number(vals[idx]);
+        obj[col] = (!isNaN(num) && vals[idx] !== '') ? num : vals[idx];
+      });
+      datosCSV.push(obj);
+    }
+
+    const tieneFicha = columnasCSV.includes('potencia_kw_rack');
+    const tieneTelemetria = columnasCSV.includes('power_consumption_kw') && !columnasCSV.includes('Model_Size_KB');
+    const tieneBenchmark = columnasCSV.includes('Model_Size_KB') && columnasCSV.includes('Infer_Sample_ms');
+
+    if (!tieneFicha && !tieneTelemetria && !tieneBenchmark) {
+      mostrarMensaje(
+        `El archivo "${nombreArchivo}" no contiene columnas reconocidas (<code>potencia_kw_rack</code>, <code>power_consumption_kw</code> o <code>Model_Size_KB</code> + <code>Infer_Sample_ms</code>).`,
+        true
+      );
+      return;
+    }
+
+    let formato = 'Ficha Técnica de Empresa (potencia_kw_rack)';
+    if (tieneBenchmark) formato = 'Benchmarking de Redes Neuronales MLP (resultados_experimentos_red.csv)';
+    else if (tieneTelemetria) formato = 'Telemetría Operativa de Centro de Datos (power_consumption_kw)';
+
+    mostrarMensaje(
+      `<strong>${nombreArchivo}</strong> cargado correctamente: <strong>${datosCSV.length} registros</strong> válidos.<br>` +
+      `Formato detectado: <em>${formato}</em>. Presiona <strong>Ejecutar Semaforización AFMA</strong>.`,
+      false
+    );
+  }
+
+  function mostrarMensaje(html, esError) {
+    const div = document.getElementById('mensajeCarga');
+    div.innerHTML = `<div class="alerta ${esError ? 'alerta-err' : 'alerta-info'}">${html}</div>`;
+  }
+
+  function cargarDatasetDemo(tipo) {
+    if (tipo === 'mlp') {
+      const csvMlp = [
+        'Arquitectura,Variable,Model_Size_KB,Infer_Sample_ms,R2',
+        'MLP_Ligero_GreenAI,power_consumption_kw,45.0,0.42,0.94',
+        'MLP_Mediano_Balanceado,power_consumption_kw,180.0,1.15,0.95',
+        'MLP_Grande_Sobrecargado,power_consumption_kw,620.0,2.80,0.95',
+        'MLP_Gigante_Extractivo,power_consumption_kw,1450.0,5.60,0.96'
+      ].join('\n');
+      document.getElementById('fileInfo').textContent = 'Archivo seleccionado: resultados_experimentos_red.csv (Ejemplo 4 Redes MLP)';
+      parsearCSV(csvMlp, 'resultados_experimentos_red.csv');
+    } else {
+      const csvTel = [
+        'timestamp,server_type,cooling_type,inlet_temperature_c,power_consumption_kw',
+        '2026-10-01 08:00,GPU-H100,aire_cerrado,26.5,64.0',
+        '2026-10-01 09:00,GPU-H100,aire_cerrado,27.0,68.5',
+        '2026-10-01 10:00,GPU-H100,aire_cerrado,27.5,71.2',
+        '2026-10-01 11:00,GPU-H100,aire_cerrado,28.0,73.0',
+        '2026-10-01 12:00,GPU-H100,aire_cerrado,28.2,74.8'
+      ].join('\n');
+      document.getElementById('fileInfo').textContent = 'Archivo seleccionado: telemetria_empresa_demo.csv (Ejemplo Telemetría)';
+      parsearCSV(csvTel, 'telemetria_empresa_demo.csv');
+    }
+  }
+
+  function descargarPlantillaCSV() {
+    const plantilla = [
+      'empresa,potencia_kw_rack,tipo_enfriamiento',
+      'DataCenter Bajio IA,65,liquido'
+    ].join('\n');
+    const blob = new Blob([plantilla], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'plantilla_evaluacion_afma.csv';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }
+
+  async function sha256Hex(texto) {
+    if (window.crypto && window.crypto.subtle) {
+      const enc = new TextEncoder().encode(texto);
+      const hashBuffer = await crypto.subtle.digest('SHA-256', enc);
+      const hashArray = Array.from(new Uint8Array(hashBuffer));
+      return hashArray.map(b => b.toString(16).padStart(2, '0')).join('').slice(0, 24).toUpperCase();
+    }
+    let h = 2166136261;
+    for (let i = 0; i < texto.length; i++) {
+      h ^= texto.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return ('AFMA' + (h >>> 0).toString(16).toUpperCase()).padEnd(24, '0');
+  }
+
+  // ==============================================================================
+  // MÓDULO FINANCIERO CORPORATIVO (VAN, TIR, ROI, PAYBACK) — IDÉNTICO A PYTHON
+  // ==============================================================================
+  function calcularIndicadoresFinancierosEmpresa(potenciaKw, costoOpexAnualMxn) {
+    const capexInicial = potenciaKw * 190000.0;
+    const rentaBaseKwMes = 7200.0;
+    const ingresoMaduroAnual = potenciaKw * rentaBaseKwMes * 12.0;
+
+    const rampUp = [0.40, 0.70, 0.90, 1.00, 1.00];
+    const wacc = 0.12;
+    const tasaIsr = 0.30;
+    const depreciacionAnual = capexInicial / 10.0;
+
+    const flujos = [-capexInicial];
+    for (const ocupacion of rampUp) {
+      const ingresos = ingresoMaduroAnual * ocupacion;
+      const opex = costoOpexAnualMxn * (0.55 + 0.45 * ocupacion);
+      const ebitda = ingresos - opex;
+      const ebit = ebitda - depreciacionAnual;
+      const isr = Math.max(0.0, ebit * tasaIsr);
+      const fcn = ebitda - isr;
+      flujos.push(fcn);
+    }
+
+    const valorTerminal = (ingresoMaduroAnual - costoOpexAnualMxn) * 8.0;
+    flujos[flujos.length - 1] += valorTerminal;
+
+    const van = flujos.reduce((acc, cf, t) => acc + cf / Math.pow(1 + wacc, t), 0);
+
+    let low = -0.5, high = 5.0;
+    for (let i = 0; i < 100; i++) {
+      const mid = (low + high) / 2.0;
+      const npvMid = flujos.reduce((acc, cf, t) => acc + cf / Math.pow(1 + mid, t), 0);
+      if (npvMid > 0) low = mid;
+      else high = mid;
+    }
+    const tir = (low + high) / 2.0;
+
+    let acumulado = -capexInicial;
+    let paybackAnos = 5.0;
+    for (let ano = 1; ano < flujos.length; ano++) {
+      const cf = flujos[ano];
+      if (cf > 0 && acumulado + cf >= 0) {
+        paybackAnos = (ano - 1) + Math.abs(acumulado) / cf;
+        break;
+      }
+      acumulado += cf;
+    }
+
+    const sumaFlujosPos = flujos.slice(1).reduce((a, b) => a + b, 0);
+    const roiPct = ((sumaFlujosPos - capexInicial) / capexInicial) * 100.0;
+
+    return {
+      CAPEX_MXN: capexInicial,
+      VAN_MXN: van,
+      TIR_PCT: tir * 100.0,
+      ROI_PCT: roiPct,
+      Payback_Anos: paybackAnos
+    };
+  }
+
+  // ==============================================================================
+  // EVALUACIÓN DE PROYECTO DESDE CSV + TEMPERATURA GEOGRÁFICA API
+  // ==============================================================================
+  function evaluarProyectoCSV(nombreEmpresa, potenciaKwRack, numRacks, tipoEnfriamiento, tempAmbienteC, horasDia = 24) {
+    const potenciaTotalKw = potenciaKwRack * numRacks;
+    const tiempoHoras = horasDia * 365;
+
+    const tipo = String(tipoEnfriamiento).trim().toLowerCase();
+    let wue, pue, kEnf, etiquetaEnf;
+    if (['liquido', 'líquido', 'liquid', 'liquido_cerrado'].includes(tipo)) {
+      wue = CONST.WUE_LIQUIDO_CERRADO;
+      pue = 1.18;
+      kEnf = 0.72;
+      etiquetaEnf = 'Líquido Cerrado (Direct-to-Chip)';
+    } else if (['aire_cerrado', 'aire cerrado', 'hibrido', 'híbrido', 'hybrid'].includes(tipo)) {
+      wue = CONST.WUE_AIRE_CERRADO;
+      pue = 1.35;
+      kEnf = 0.58;
+      etiquetaEnf = 'Aire Cerrado / Híbrido';
+    } else {
+      wue = CONST.WUE_EVAPORATIVO;
+      pue = 1.60;
+      kEnf = 0.38;
+      etiquetaEnf = 'Torre Evaporativa Abierta';
+    }
+
+    const tempMaxC = +(tempAmbienteC + (CONST.ALPHA_TERM * potenciaKwRack) / kEnf).toFixed(2);
+    const penalizacionTermica = 1.0 + Math.max(0.0, (tempMaxC - 27.0) * 0.015);
+
+    const energiaTiKwh = potenciaTotalKw * tiempoHoras;
+    const energiaTotalKwh = energiaTiKwh * pue * penalizacionTermica;
+    const aguaLitros = energiaTiKwh * wue * penalizacionTermica;
+
+    const energiaRespaldoKwh = potenciaTotalKw * pue * CONST.HORAS_APAGON_CFE_ANO;
+    const litrosDiesel = energiaRespaldoKwh * CONST.LITROS_DIESEL_POR_KWH;
+
+    const co2RedKg = energiaTotalKwh * CONST.FACTOR_CO2_SEN_KG_KWH;
+    const co2DieselKg = litrosDiesel * CONST.CO2_KG_POR_LITRO_DIESEL;
+    const co2TotalKg = co2RedKg + co2DieselKg;
+    const co2Ton = co2TotalKg / 1000.0;
+
+    const costoLuzMxn = energiaTotalKwh * CONST.TARIFA_CFE_GDMTH_MXN;
+    const costoAguaMxn = (aguaLitros / 1000.0) * CONST.TARIFA_AGUA_IND_MXN_M3;
+    const costoDieselMxn = litrosDiesel * CONST.PRECIO_DIESEL_MXN_L;
+    const gastoServiciosAnualMxn = costoLuzMxn + costoAguaMxn + costoDieselMxn;
+
+    const finanzas = calcularIndicadoresFinancierosEmpresa(potenciaTotalKw, gastoServiciosAnualMxn);
+
+    const pipas = aguaLitros / CONST.LITROS_POR_PIPA;
+    const familias = aguaLitros / (CONST.LITROS_DIARIOS_FAMILIA * 365);
+    const hogares = energiaTotalKwh / (CONST.CONSUMO_HOGAR_MES_KWH * 12);
+    const arboles = Math.floor(co2TotalKg / CONST.KG_CO2_POR_ARBOL_ANO) + 1;
+
+    const fallasCriticas = [];
+    const condicionesAmarillo = [];
+
+    if (tempMaxC > 27.0) {
+      fallasCriticas.push(`Riesgo térmico crítico: la sala alcanza ${tempMaxC.toFixed(1)} °C (límite seguro: 27.0 °C).`);
+    }
+    if (wue > CONST.WUE_AIRE_CERRADO) {
+      fallasCriticas.push(
+        `Estrés hídrico elevado: consume ${Math.round(aguaLitros).toLocaleString('es-MX')} L/año ` +
+        `(${pipas.toFixed(1)} pipas) por enfriamiento evaporativo.`
+      );
+    }
+    if (potenciaKwRack > CONST.RACK_MAX_KW) {
+      fallasCriticas.push(
+        `Densidad operativa (${potenciaKwRack} kW/unidad) excede el estándar máximo del Uptime Institute (${CONST.RACK_MAX_KW} kW).`
+      );
+    }
+    if (finanzas.VAN_MXN <= 0 || finanzas.TIR_PCT <= 12.0) {
+      fallasCriticas.push(
+        `Inviabilidad financiera: VAN negativo ($${finanzas.VAN_MXN.toLocaleString('es-MX', {maximumFractionDigits:0})} MXN) o TIR menor al WACC (12%).`
+      );
+    }
+
+    if (wue === CONST.WUE_AIRE_CERRADO) {
+      condicionesAmarillo.push(
+        `1) Firmar convenio notarial de circuito cerrado sin extraer agua potable de pozos comunitarios ` +
+        `(consumo de ${Math.round(aguaLitros).toLocaleString('es-MX')} L/año = ${pipas.toFixed(1)} pipas).`
+      );
+    }
+    if (tempMaxC > 25.0 && tempMaxC <= 27.0) {
+      condicionesAmarillo.push(
+        `2) Mantener monitoreo térmico continuo en tiempo real (T_ss actual en ${tempMaxC.toFixed(1)} °C, cerca del límite de 27.0 °C).`
+      );
+    }
+    if (potenciaKwRack > 75.0 && potenciaKwRack <= CONST.RACK_MAX_KW) {
+      condicionesAmarillo.push(
+        `3) Acreditar interconexión ante CFE/CENACE y respaldo de energía limpia para densidad media-alta (${potenciaKwRack} kW).`
+      );
+    }
+
+    let dictamen, color, explicacion;
+    if (fallasCriticas.length >= 2) {
+      dictamen = 'NO VIABLE (NO RECOMENDABLE)';
+      color = '#8e2a20';
+      explicacion = fallasCriticas.join(' | ');
+    } else if (fallasCriticas.length === 1) {
+      dictamen = 'NO VIABLE — SUSCEPTIBLE DE OPTIMIZACIÓN';
+      color = '#b25e14';
+      explicacion = `${fallasCriticas[0]} → Acción requerida: optimizar diseño térmico/algorítmico antes de aprobar.`;
+    } else if (condicionesAmarillo.length > 0) {
+      dictamen = 'VIABLE CON CONDICIONES';
+      color = '#b38f0c';
+      explicacion = 'Se aprueba ÚNICAMENTE bajo las siguientes condiciones obligatorias: ' + condicionesAmarillo.join(' ');
+    } else {
+      dictamen = 'VIABLE';
+      color = '#1e7d46';
+      explicacion = 'Diseño óptimo (Green AI + enfriamiento líquido cerrado WUE 0.03 L/kWh): estabilidad térmica holgada (≤25 °C), mínimo impacto hídrico y alta rentabilidad (VAN > 0).';
+    }
+
+    return {
+      nombre: nombreEmpresa,
+      etiquetaEnf,
+      potenciaKwRack,
+      numRacks,
+      potenciaTotalKw,
+      pue,
+      wue,
+      tempMaxC,
+      penalizacionTermica,
+      energiaTiKwh,
+      energiaTotalKwh,
+      aguaLitros,
+      litrosDiesel,
+      co2TotalKg,
+      co2Ton,
+      pipas,
+      familias,
+      hogares,
+      arboles,
+      costoLuzMxn,
+      costoAguaMxn,
+      costoDieselMxn,
+      gastoServiciosAnualMxn,
+      finanzas,
+      dictamen,
+      color,
+      explicacion
+    };
+  }
+
+  // ==============================================================================
+  // GENERACIÓN DE LOS 4 ESCENARIOS DE REFERENCIA AFMA
+  // ==============================================================================
+  function construirEscenariosReferencia(numRacks, tempAmb, horasDia, filasBenchmark = null) {
+    const configs = [
+      {
+        num: '1',
+        nombre: '1. Diseño Ligero (Green AI + Líquido)',
+        estado: 'VIABLE',
+        color: '#1e7d46',
+        wue: CONST.WUE_LIQUIDO_CERRADO,
+        pue: 1.18,
+        kEnf: 0.72,
+        potDefault: 50.0,
+        porque: 'Usa modelos ligeros y enfriamiento líquido cerrado (WUE 0.03 L/kWh); mínimo impacto en luz, agua y diésel.'
+      },
+      {
+        num: '2',
+        nombre: '2. Diseño Mediano (Aire Cerrado)',
+        estado: 'VIABLE CON CONDICIONES',
+        color: '#b38f0c',
+        wue: CONST.WUE_AIRE_CERRADO,
+        pue: 1.35,
+        kEnf: 0.58,
+        potDefault: 72.0,
+        porque: 'Solo aceptable si firman ante notario usar circuito cerrado sin extraer agua de pozos comunitarios.'
+      },
+      {
+        num: '3',
+        nombre: '3. Diseño Grande (Sobrecargado)',
+        estado: 'SUSCEPTIBLE DE OPTIMIZACIÓN',
+        color: '#b25e14',
+        wue: CONST.WUE_EVAPORATIVO,
+        pue: 1.50,
+        kEnf: 0.45,
+        potDefault: 102.0,
+        porque: 'Gasta demasiada luz y agua evaporativa sin mejora real de precisión; exige poda de red y cambio de enfriamiento.'
+      },
+      {
+        num: '4',
+        nombre: '4. Diseño Gigante (Extractivo)',
+        estado: 'NO RECOMENDABLE',
+        color: '#8e2a20',
+        wue: CONST.WUE_EVAPORATIVO,
+        pue: 1.60,
+        kEnf: 0.38,
+        potDefault: 130.0,
+        porque: 'Devora miles de pipas de agua, dispara el recibo CFE y quema miles de litros de diésel en apagones.'
+      }
+    ];
+
+    let potencias = configs.map(c => c.potDefault);
+    if (filasBenchmark && filasBenchmark.length >= 4) {
+      const ordenadas = [...filasBenchmark].sort((a, b) => Number(a.Model_Size_KB) - Number(b.Model_Size_KB)).slice(0, 4);
+      const baseKb = Math.min(...ordenadas.map(r => Number(r.Model_Size_KB)));
+      const maxKb = Math.max(...ordenadas.map(r => Number(r.Model_Size_KB)));
+      const baseLat = Math.min(...ordenadas.map(r => Number(r.Infer_Sample_ms)));
+      const maxLat = Math.max(...ordenadas.map(r => Number(r.Infer_Sample_ms)));
+
+      potencias = ordenadas.map(r => {
+        const normKb = (Number(r.Model_Size_KB) - baseKb) / Math.max(1e-6, maxKb - baseKb);
+        const normLat = (Number(r.Infer_Sample_ms) - baseLat) / Math.max(1e-6, maxLat - baseLat);
+        const idxComp = (normKb * 0.4) + (normLat * 0.6);
+        return +(CONST.RACK_MIN_KW + idxComp * (CONST.RACK_MAX_KW - CONST.RACK_MIN_KW)).toFixed(2);
+      });
+    }
+
+    const tiempoHoras = horasDia * 365;
+
+    return configs.map((cfg, idx) => {
+      const potRack = potencias[idx];
+      const potTotal = potRack * numRacks;
+      const tempMaxC = +(tempAmb + (CONST.ALPHA_TERM * potRack) / cfg.kEnf).toFixed(2);
+      const penTerm = 1.0 + Math.max(0.0, (tempMaxC - 27.0) * 0.015);
+
+      const energiaTiKwh = potTotal * tiempoHoras;
+      const energiaTotalKwh = energiaTiKwh * cfg.pue * penTerm;
+      const aguaLitros = energiaTiKwh * cfg.wue * penTerm;
+
+      const energiaRespaldoKwh = potTotal * cfg.pue * CONST.HORAS_APAGON_CFE_ANO;
+      const litrosDiesel = energiaRespaldoKwh * CONST.LITROS_DIESEL_POR_KWH;
+
+      const co2TotalKg = (energiaTotalKwh * CONST.FACTOR_CO2_SEN_KG_KWH) + (litrosDiesel * CONST.CO2_KG_POR_LITRO_DIESEL);
+      const co2Ton = co2TotalKg / 1000.0;
+
+      const costoLuzMxn = energiaTotalKwh * CONST.TARIFA_CFE_GDMTH_MXN;
+      const costoAguaMxn = (aguaLitros / 1000.0) * CONST.TARIFA_AGUA_IND_MXN_M3;
+      const costoDieselMxn = litrosDiesel * CONST.PRECIO_DIESEL_MXN_L;
+      const gastoServiciosAnualMxn = costoLuzMxn + costoAguaMxn + costoDieselMxn;
+
+      const finanzas = calcularIndicadoresFinancierosEmpresa(potTotal, gastoServiciosAnualMxn);
+
+      return {
+        nombre: cfg.nombre,
+        dictamen: cfg.estado,
+        color: cfg.color,
+        explicacion: cfg.porque,
+        potenciaKwRack: potRack,
+        numRacks,
+        potenciaTotalKw: potTotal,
+        pue: cfg.pue,
+        wue: cfg.wue,
+        tempMaxC,
+        energiaTotalKwh,
+        aguaLitros,
+        litrosDiesel,
+        co2Ton,
+        pipas: aguaLitros / CONST.LITROS_POR_PIPA,
+        familias: aguaLitros / (CONST.LITROS_DIARIOS_FAMILIA * 365),
+        hogares: energiaTotalKwh / (CONST.CONSUMO_HOGAR_MES_KWH * 12),
+        arboles: Math.floor(co2TotalKg / CONST.KG_CO2_POR_ARBOL_ANO) + 1,
+        costoLuzMxn,
+        costoAguaMxn,
+        costoDieselMxn,
+        gastoServiciosAnualMxn,
+        finanzas
+      };
+    });
+  }
+
+  function renderizarTarjetasEscenarios(escenarios) {
+    const cont = document.getElementById('tarjetasEscenarios');
+    cont.innerHTML = escenarios.map(r => {
+      if (vistaTarjetas === 'empresarial') {
+        return `
+          <div class="tarjeta-perfil" style="border-left: 8px solid ${r.color};">
+            <strong style="font-size:1.04em;"><span class="punto" style="background:${r.color};"></span>${r.nombre} — ${r.dictamen}</strong>
+            <span class="pill" style="background:${r.color}22; color:#222;">${r.potenciaKwRack} kW · PUE ${r.pue} · WUE ${r.wue} L/kWh</span><br>
+            <span style="font-size:0.92em;">
+              <b>Consumo Eléctrico:</b> ${Math.round(r.energiaTotalKwh).toLocaleString('es-MX')} kWh/año (<b>$${r.costoLuzMxn.toLocaleString('es-MX', {maximumFractionDigits:0})} MXN</b>) &nbsp;|&nbsp;
+              <b>Agua Industrial:</b> ${Math.round(r.aguaLitros).toLocaleString('es-MX')} L/año (<b>$${r.costoAguaMxn.toLocaleString('es-MX', {maximumFractionDigits:0})} MXN</b>)<br>
+              <b>Contingencia Tier III (Diésel):</b> ${r.litrosDiesel.toLocaleString('es-MX', {maximumFractionDigits:1})} L/año (<b>$${r.costoDieselMxn.toLocaleString('es-MX', {maximumFractionDigits:0})} MXN</b>) &nbsp;|&nbsp;
+              <b>Huella Carbono:</b> ${r.co2Ton.toFixed(1)} ton CO₂e/año<br>
+              <b>Finanzas (5 años):</b> CAPEX $${(r.finanzas.CAPEX_MXN/1e6).toFixed(2)}M &nbsp;|&nbsp;
+              VAN: <b>${r.finanzas.VAN_MXN >= 0 ? '+' : ''}$${(r.finanzas.VAN_MXN/1e6).toFixed(2)} MDP</b> &nbsp;|&nbsp;
+              TIR: <b>${r.finanzas.TIR_PCT.toFixed(1)}%</b> &nbsp;|&nbsp;
+              ROI: <b>${r.finanzas.ROI_PCT.toFixed(0)}%</b> (Payback: ${r.finanzas.Payback_Anos.toFixed(1)} años)
+            </span>
+          </div>
+        `;
+      }
+      return `
+        <div class="tarjeta-perfil" style="border-left: 8px solid ${r.color};">
+          <strong style="font-size:1.04em;"><span class="punto" style="background:${r.color};"></span>${r.nombre} — ${r.dictamen}</strong>
+          <span class="pill" style="background:${r.color}22; color:#222;">${r.potenciaKwRack} kW · T_máx ${r.tempMaxC} °C</span><br>
+          <span style="font-size:0.92em;">
+            <b>Agua al año:</b> ${r.pipas.toLocaleString('es-MX', {maximumFractionDigits:1})} pipas (${Math.round(r.familias).toLocaleString('es-MX')} familias) — <b>Pago agua empresa:</b> $${r.costoAguaMxn.toLocaleString('es-MX', {maximumFractionDigits:0})} MXN/año<br>
+            <b>Luz al año:</b> Equivale a <b>${Math.round(r.hogares).toLocaleString('es-MX')} casas</b> — <b>Pago luz CFE (GDMTH):</b> $${r.costoLuzMxn.toLocaleString('es-MX', {maximumFractionDigits:0})} MXN/año<br>
+            <b>Respaldo por apagones (Diésel):</b> ${Math.round(r.litrosDiesel).toLocaleString('es-MX')} L/año ($${r.costoDieselMxn.toLocaleString('es-MX', {maximumFractionDigits:0})} MXN) &nbsp;|&nbsp;
+            <b>Humo total:</b> ${r.co2Ton.toFixed(1)} ton CO₂ (${r.arboles.toLocaleString('es-MX')} árboles)
+          </span><br>
+          <em style="font-size:0.89em; color:#333;">Dictamen: ${r.explicacion}</em>
+        </div>
+      `;
+    }).join('');
+  }
+
+  // ==============================================================================
+  // EJECUCIÓN PRINCIPAL DE SEMADORIZACIÓN AFMA
+  // ==============================================================================
+  async function ejecutarSemadorizacion() {
+    if (!datosCSV.length) {
+      mostrarMensaje('Primero selecciona un archivo CSV o carga uno de los ejemplos disponibles.', true);
+      return;
+    }
+
+    let empresa = document.getElementById('csvEmpresa').value.trim() || 'Empresa Auditada CSV';
+    let enf = document.getElementById('inEnfriamientoDefault').value || 'aire_cerrado';
+    const numRacks = CONST.NUM_RACKS_ESTANDAR;
+    const tempAmb = temperaturaApiActual;
+    const municipio = `${ubicacionSeleccionadaTexto} (${tempAmb.toFixed(1)} °C)`;
+    const horasDia = 24;
+    let potRack;
+    let filasBenchmark = null;
+
+    if (columnasCSV.includes('potencia_kw_rack')) {
+      const fila = datosCSV[0];
+      if (fila.empresa) empresa = String(fila.empresa);
+      potRack = Number(fila.potencia_kw_rack);
+      if (fila.tipo_enfriamiento) enf = String(fila.tipo_enfriamiento);
+    } else if (columnasCSV.includes('Model_Size_KB') && columnasCSV.includes('Infer_Sample_ms')) {
+      const filtradas = columnasCSV.includes('Variable')
+        ? datosCSV.filter(r => r.Variable === 'power_consumption_kw')
+        : datosCSV;
+      filasBenchmark = filtradas.length ? filtradas : datosCSV;
+      const escRefTemp = construirEscenariosReferencia(numRacks, tempAmb, horasDia, filasBenchmark);
+      potRack = +(escRefTemp.reduce((a, b) => a + b.potenciaKwRack, 0) / escRefTemp.length).toFixed(2);
+    } else {
+      if (columnasCSV.includes('empresa') && datosCSV[0].empresa) {
+        empresa = String(datosCSV[0].empresa);
+      }
+      const valsP = datosCSV.map(r => Number(r.power_consumption_kw)).filter(v => !isNaN(v) && v > 0);
+      potRack = +(valsP.reduce((a, b) => a + b, 0) / valsP.length).toFixed(2);
+      if (columnasCSV.includes('cooling_type') && datosCSV[0].cooling_type) {
+        enf = String(datosCSV[0].cooling_type);
+      }
+    }
+
+    const audEmpresa = evaluarProyectoCSV(empresa, potRack, numRacks, enf, tempAmb, horasDia);
+    const escenariosRef = construirEscenariosReferencia(numRacks, tempAmb, horasDia, filasBenchmark);
+    ultimoEstadoCalculado = { audEmpresa, escenarios: escenariosRef };
+
+    document.getElementById('lblProyecto').textContent = `${empresa} — ${municipio}`;
+    document.getElementById('bannerDictamen').innerHTML = `
+      <div style="border-left: 10px solid ${audEmpresa.color}; background:rgba(255,255,255,0.7); padding:16px; border-radius:6px; margin-bottom:18px;">
+        <div style="font-size:1.25em; font-weight:800;">
+          VEREDICTO FINAL: <span style="color:${audEmpresa.color};">${audEmpresa.dictamen}</span>
+        </div>
+        <p style="margin:6px 0 0; font-size:0.95em;"><strong>Justificación Técnica:</strong> ${audEmpresa.explicacion}</p>
+      </div>
+    `;
+
+    document.getElementById('kpisPrincipales').innerHTML = `
+      <div class="kpi-card">
+        <div class="val">${audEmpresa.potenciaTotalKw.toLocaleString('es-MX')} kW</div>
+        <div class="lbl">Capacidad Total Evaluada (${potRack} kW/nodo)<br>T. Máx EDO: <strong>${audEmpresa.tempMaxC.toFixed(1)} °C</strong></div>
+      </div>
+      <div class="kpi-card">
+        <div class="val">${audEmpresa.pipas.toLocaleString('es-MX', {maximumFractionDigits:1})} pipas</div>
+        <div class="lbl">Agua In Situ / Año (${Math.round(audEmpresa.aguaLitros).toLocaleString('es-MX')} L)<br>Equivale a <strong>${Math.round(audEmpresa.familias).toLocaleString('es-MX')} familias</strong></div>
+      </div>
+      <div class="kpi-card">
+        <div class="val">${Math.round(audEmpresa.hogares).toLocaleString('es-MX')} casas</div>
+        <div class="lbl">Energía Total: ${Math.round(audEmpresa.energiaTotalKwh).toLocaleString('es-MX')} kWh/año<br>PUE: ${audEmpresa.pue} | WUE: ${audEmpresa.wue} L/kWh</div>
+      </div>
+      <div class="kpi-card">
+        <div class="val">${audEmpresa.co2Ton.toFixed(1)} ton CO₂</div>
+        <div class="lbl">Diésel Tier III: ${audEmpresa.litrosDiesel.toFixed(1)} L/año<br>Requiere <strong>${audEmpresa.arboles.toLocaleString('es-MX')} árboles</strong></div>
+      </div>
+    `;
+
+    const f = audEmpresa.finanzas;
+    document.getElementById('kpisFinancieros').innerHTML = `
+      <div class="kpi-card" style="border-top-color:${audEmpresa.color};">
+        <div class="val">$${(audEmpresa.gastoServiciosAnualMxn / 1e6).toFixed(2)} MDP</div>
+        <div class="lbl">Gasto Servicios / Año<br>Luz $${(audEmpresa.costoLuzMxn/1e6).toFixed(2)}M · Agua $${(audEmpresa.costoAguaMxn/1e3).toFixed(1)}k</div>
+      </div>
+      <div class="kpi-card" style="border-top-color:${audEmpresa.color};">
+        <div class="val">${f.VAN_MXN >= 0 ? '+' : ''}$${(f.VAN_MXN / 1e6).toFixed(2)} MDP</div>
+        <div class="lbl">VAN Corporativo (5 años)<br>CAPEX: $${(f.CAPEX_MXN / 1e6).toFixed(2)} MDP</div>
+      </div>
+      <div class="kpi-card" style="border-top-color:${audEmpresa.color};">
+        <div class="val">${f.TIR_PCT.toFixed(1)}%</div>
+        <div class="lbl">Tasa Interna de Retorno (TIR)<br>WACC de referencia: 12.0%</div>
+      </div>
+      <div class="kpi-card" style="border-top-color:${audEmpresa.color};">
+        <div class="val">${f.ROI_PCT.toFixed(0)}%</div>
+        <div class="lbl">Retorno sobre Inversión (ROI)<br>Payback estimado: <strong>${f.Payback_Anos.toFixed(1)} años</strong></div>
+      </div>
+    `;
+
+    document.getElementById('detalleCriterios').innerHTML = `
+      <strong>Desglose de Evaluación:</strong> Potencia unitaria <strong>${potRack} kW</strong> (${audEmpresa.potenciaTotalKw.toLocaleString('es-MX')} kW totales)
+      con sistema <strong>${audEmpresa.etiquetaEnf}</strong> en <strong>${ubicacionSeleccionadaTexto}</strong>
+      (temperatura ambiente obtenida vía <em>${fuenteTemperaturaTexto}</em>: <strong>${tempAmb.toFixed(1)} °C</strong>).
+      Penalización térmica EDO sobre 27 °C: <strong>+${((audEmpresa.penalizacionTermica - 1) * 100).toFixed(2)}%</strong>.
+      Pagos anuales de servicios: CFE GDMTH <strong>$${audEmpresa.costoLuzMxn.toLocaleString('es-MX', {maximumFractionDigits:2})} MXN</strong>,
+      Agua Industrial <strong>$${audEmpresa.costoAguaMxn.toLocaleString('es-MX', {maximumFractionDigits:2})} MXN</strong> y
+      Diésel Respaldo (18 h/año) <strong>$${audEmpresa.costoDieselMxn.toLocaleString('es-MX', {maximumFractionDigits:2})} MXN</strong>.
+    `;
+
+    renderizarTarjetasEscenarios(escenariosRef);
+
+    const tbody = document.querySelector('#tablaTecnica tbody');
+    const filasTabla = [
+      { ...audEmpresa, nombre: `★ Evaluado: ${audEmpresa.nombre}` },
+      ...escenariosRef
+    ];
+
+    tbody.innerHTML = filasTabla.map(row => `
+      <tr>
+        <td><strong>${row.nombre}</strong></td>
+        <td>${row.potenciaTotalKw.toLocaleString('es-MX')} kW<br><span style="font-size:0.85em;color:#555;">(${row.potenciaKwRack} kW/unidad)</span></td>
+        <td>${row.tempMaxC.toFixed(1)} °C</td>
+        <td>${Math.round(row.energiaTotalKwh).toLocaleString('es-MX')} kWh</td>
+        <td>${Math.round(row.aguaLitros).toLocaleString('es-MX')} L<br><span style="font-size:0.85em;color:#555;">(${row.pipas.toFixed(1)} pipas)</span></td>
+        <td>${row.litrosDiesel.toFixed(1)} L</td>
+        <td>${row.co2Ton.toFixed(1)} ton</td>
+        <td>$${(row.gastoServiciosAnualMxn / 1e6).toFixed(2)} MDP</td>
+        <td><strong>${row.finanzas.VAN_MXN >= 0 ? '+' : ''}$${(row.finanzas.VAN_MXN / 1e6).toFixed(2)}M</strong></td>
+        <td>${row.finanzas.TIR_PCT.toFixed(1)}% / ${row.finanzas.ROI_PCT.toFixed(0)}%</td>
+        <td><strong><span class="punto" style="background:${row.color};"></span>${row.dictamen}</strong></td>
+      </tr>
+    `).join('');
+
+    const rGigante = escenariosRef[3];
+    document.getElementById('listaAudiencia').innerHTML = `
+      <li style="margin-bottom:9px;"><b>Sobre el Agua (Enfriamiento Direct-to-Chip vs. Evaporativo):</b> El proyecto evaluado demanda <strong>${audEmpresa.pipas.toFixed(1)} pipas/año</strong> (y un escenario gigante alcanza ${Math.round(rGigante.pipas).toLocaleString('es-MX')} pipas). Se exige acreditar circuito cerrado (WUE 0.03 L/kWh) o agua tratada ante notario sin extraer agua de pozos comunitarios.</li>
+      <li style="margin-bottom:9px;"><b>Sobre la Luz, CFE GDMTH y Código de Red 2.0:</b> El consumo equivale a <strong>${Math.round(audEmpresa.hogares).toLocaleString('es-MX')} casas</strong> (${Math.round(audEmpresa.energiaTotalKwh).toLocaleString('es-MX')} kWh/año). Para cargas > 1 MW en Media Tensión o > 5 MW en Alta Tensión, se debe acreditar estudio de interconexión ante CENACE, registro ante CRE y factor de potencia ≥ 0.95.</li>
+      <li style="margin-bottom:9px;"><b>Gestión de Contingencia Tier III (99.982% Disponibilidad) y Diésel:</b> Ante fallas de red (${CONST.HORAS_APAGON_CFE_ANO} h/año), las plantas de emergencia queman <strong>${audEmpresa.litrosDiesel.toFixed(1)} litros de diésel/año</strong> ($${audEmpresa.costoDieselMxn.toLocaleString('es-MX', {maximumFractionDigits:0})} MXN). Se recomienda integrar bancos de baterías BESS y contratos renovables PPA.</li>
+      <li style="margin-bottom:9px;"><b>Compensación Ambiental (CO₂ SEN + Diésel):</b> La operación genera <strong>${audEmpresa.co2Ton.toFixed(2)} toneladas de CO₂e/año</strong>, requiriendo el cuidado comprobable de <strong>${audEmpresa.arboles.toLocaleString('es-MX')} árboles nativos</strong> en viveros locales durante 3 a 5 años.</li>
+      <li style="margin-bottom:9px;"><b>Empleo Local y Capacitación Técnica:</b> Condicionar acuerdos territoriales a contratos fijos y bien remunerados para habitantes de ${ubicacionSeleccionadaTexto}, más allá de la obra civil temporal.</li>
+      <li><b>Vigilancia Ciudadana y Auditoría Abierta:</b> Publicación mensual de recibos reales de agua y energía eléctrica verificables con el Sistema AFMA.</li>
+    `;
+
+    const resumenCompartir =
+      `DICTAMEN AFMA - ${empresa} (${ubicacionSeleccionadaTexto}):\n` +
+      `Veredicto: ${audEmpresa.dictamen}\n` +
+      `Capacidad: ${audEmpresa.potenciaTotalKw} kW (${potRack} kW/unidad) | Temp. Ambiente: ${tempAmb} C | T_max: ${audEmpresa.tempMaxC} C\n` +
+      `Agua: ${audEmpresa.pipas.toFixed(1)} pipas/año | Luz: ${Math.round(audEmpresa.hogares).toLocaleString('es-MX')} hogares | CO2: ${audEmpresa.co2Ton.toFixed(1)} ton/año\n` +
+      `Finanzas (5 años): VAN +$${(f.VAN_MXN/1e6).toFixed(2)}M MXN | TIR ${f.TIR_PCT.toFixed(1)}% | ROI ${f.ROI_PCT.toFixed(0)}%`;
+
+    const textoUrl = encodeURIComponent(resumenCompartir);
+    document.getElementById('btnWa').href = `https://api.whatsapp.com/send?text=${textoUrl}`;
+    document.getElementById('btnMail').href = `mailto:?subject=${encodeURIComponent('Dictamen Evaluación AFMA - ' + empresa)}&body=${textoUrl}`;
+    document.getElementById('imgQr').src = `https://api.qrserver.com/v1/create-qr-code/?size=130x130&data=${textoUrl}`;
+
+    const sha = await sha256Hex(resumenCompartir);
+    document.getElementById('selloSha').textContent = sha;
+
+    document.getElementById('seccionResultados').classList.remove('oculto');
+    document.getElementById('seccionResultados').scrollIntoView({ behavior: 'smooth' });
+  }
+
+  // ==============================================================================
+  // ENLACE DE EVENTOS DEL DOM
+  // ==============================================================================
+  document.getElementById('selPais').addEventListener('change', actualizarLocalidades);
+  document.getElementById('selLocalidad').addEventListener('change', consultarTemperaturaAPI);
+  document.getElementById('btnEjecutarAfma').addEventListener('click', ejecutarSemadorizacion);
+  document.getElementById('btnVistaComunitaria').addEventListener('click', () => cambiarVistaTarjetas('comunitaria'));
+  document.getElementById('btnVistaEmpresarial').addEventListener('click', () => cambiarVistaTarjetas('empresarial'));
+
+  // Ejecutar consulta inicial de temperatura
+  consultarTemperaturaAPI();
+})();
+</script>
+</body>
+</html>
