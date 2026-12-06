@@ -390,7 +390,6 @@
       <div style="margin-top:12px; display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
         <button type="button" class="btn btn-outline" id="btnDemoTel">Cargar Ejemplo Telemetría CSV</button>
         <button type="button" class="btn btn-outline" id="btnDemoMlp">Cargar Ejemplo Benchmark MLP (4 Redes)</button>
-        <button type="button" class="btn btn-outline" id="btnPlantillaCsv">Descargar Plantilla Ficha Técnica CSV</button>
       </div>
 
 
@@ -1301,7 +1300,7 @@
 
   document.getElementById('btnDemoTel').addEventListener('click', () => cargarDatasetDemo('telemetria'));
   document.getElementById('btnDemoMlp').addEventListener('click', () => cargarDatasetDemo('mlp'));
-  document.getElementById('btnPlantillaCsv').addEventListener('click', descargarPlantillaCSV);
+
   // Ejecutar consulta inicial de temperatura
   consultarTemperaturaAPI();
 })();
