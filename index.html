@@ -387,6 +387,11 @@
         <span style="font-size:0.85em; color:#444;">Soporta Ficha Técnica (<code>potencia_kw_rack</code>), Telemetría (<code>power_consumption_kw</code>) o Benchmark MLP (<code>Model_Size_KB</code>, <code>Infer_Sample_ms</code>)</span><br>
         <span id="fileInfo" style="font-size:0.88em; color:#2d6a4f; font-weight:600; display:inline-block; margin-top:6px;">Ningún archivo seleccionado todavía</span>
       </label>
+      <div style="margin-top:12px; display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+        <button type="button" class="btn btn-outline" id="btnDemoTel">Cargar Ejemplo Telemetría CSV</button>
+        <button type="button" class="btn btn-outline" id="btnDemoMlp">Cargar Ejemplo Benchmark MLP (4 Redes)</button>
+        <button type="button" class="btn btn-outline" id="btnPlantillaCsv">Descargar Plantilla Ficha Técnica CSV</button>
+      </div>
 
 
     </div>
@@ -1294,6 +1299,9 @@
   document.getElementById('btnVistaComunitaria').addEventListener('click', () => cambiarVistaTarjetas('comunitaria'));
   document.getElementById('btnVistaEmpresarial').addEventListener('click', () => cambiarVistaTarjetas('empresarial'));
 
+  document.getElementById('btnDemoTel').addEventListener('click', () => cargarDatasetDemo('telemetria'));
+  document.getElementById('btnDemoMlp').addEventListener('click', () => cargarDatasetDemo('mlp'));
+  document.getElementById('btnPlantillaCsv').addEventListener('click', descargarPlantillaCSV);
   // Ejecutar consulta inicial de temperatura
   consultarTemperaturaAPI();
 })();
